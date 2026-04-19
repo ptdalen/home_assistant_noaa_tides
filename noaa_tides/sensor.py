@@ -131,14 +131,14 @@ class NOAATidesAndCurrentsSensor(Entity):
                 self.attr["last_tide_time"] = most_recent.strftime("%-I:%M %p")
                 tide_factor = 0
                 predicted_period = (index - most_recent).seconds
-                if row.hi_lo == "H":
+                if row['type'] == "H":
                     self.attr["next_tide_type"] = "High"
                     self.attr["last_tide_type"] = "Low"
-                    self.attr["high_tide_level"] = row.predicted_wl
-                elif row.hi_lo == "L":
+                    self.attr["high_tide_level"] = row['v']
+                elif row['type'] == "L":
                     self.attr["next_tide_type"] = "Low"
                     self.attr["last_tide_type"] = "High"
-                    self.attr["low_tide_level"] = row.predicted_wl
+                    self.attr["low_tide_level"] = row['v']
                 self.update_tide_factor_from_attr()
                 return self.attr
         return self.attr
@@ -151,9 +151,9 @@ class NOAATidesAndCurrentsSensor(Entity):
         now = datetime.now()
         for index, row in self.data.iterrows():
             if index > now:
-                if row.hi_lo == "H":
+                if row['type'] == "H":
                     next_tide = "High"
-                if row.hi_lo == "L":
+                if row['type'] == "L":
                     next_tide = "Low"
                 tide_time = index.strftime("%-I:%M %p")
                 return f"{next_tide} tide at {tide_time}"
