@@ -111,6 +111,24 @@ class NOAATidesAndCurrentsSensor(Entity):
         else:
             self.attr["tide_factor"] = 50 + (50*math.cos((now - most_recent).seconds * math.pi / predicted_period))
 
+    def update_tide_percentage_from_attr(self):
+        _LOGGER.debug("Updating tide percentage")
+        if self.attr is None:
+            return
+        if ("last_tide_time" not in self.attr or
+            "next_tide_time" not in self.attr or
+            "next_tide_type" not in self.attr):
+            return
+        now = datetime.now()
+        last_tide_time = datetime.strptime(self.attr["last_tide_time"], "%I:%M %p")
+        next_tide_time = datetime.strptime(self.attr["next_tide_time"], "%I:%M %p")
+        predicted_period = (next_tide_time - last_tide_time).seconds
+        elapsed_time = (now - last_tide_time).seconds
+        if self.attr["next_tide_type"] == "Low":
+            self.attr["tide_percentage"] = (elapsed_time / predicted_period) * 50
+        else:
+            self.attr["tide_percentage"] = ((elapsed_time / predicted_period) * 50) + 50
+
     @property
     def extra_state_attributes(self):
         _LOGGER.debug("extra_state_attributes queried")
@@ -130,16 +148,28 @@ class NOAATidesAndCurrentsSensor(Entity):
                 self.attr["next_tide_time"] = index.strftime("%-I:%M %p")
                 self.attr["last_tide_time"] = most_recent.strftime("%-I:%M %p")
                 tide_factor = 0
+                tide_percentage = 0
                 predicted_period = (index - most_recent).seconds
                 if row['type'] == "H":
                     self.attr["next_tide_type"] = "High"
                     self.attr["last_tide_type"] = "Low"
                     self.attr["high_tide_level"] = row['v']
+                    self.attr["next_tide_level"] = row['v']  # Adding next tide level
                 elif row['type'] == "L":
                     self.attr["next_tide_type"] = "Low"
                     self.attr["last_tide_type"] = "High"
                     self.attr["low_tide_level"] = row['v']
+                    self.attr["next_tide_level"] = row['v']  # Adding next tide level
+
+                # Adding last tide level based on most_recent index
+                last_tide_row = self.data.loc[most_recent]
+                if last_tide_row['type'] == "H":
+                    self.attr["last_tide_level"] = last_tide_row['v']
+                elif last_tide_row['type'] == "L":
+                    self.attr["last_tide_level"] = last_tide_row['v']
+
                 self.update_tide_factor_from_attr()
+                self.update_tide_percentage_from_attr()
                 return self.attr
         return self.attr
 
@@ -155,7 +185,7 @@ class NOAATidesAndCurrentsSensor(Entity):
                     next_tide = "High"
                 if row['type'] == "L":
                     next_tide = "Low"
-                tide_time = index.strftime("%-I:%M %p")
+                tide_time = index.strftime("%-I:%M %p").lower()
                 return f"{next_tide} tide at {tide_time}"
 
     def noaa_coops_update(self):

@@ -1,0 +1,11 @@
+{
+  "domain": "noaa_tides",
+  "name": "NOAA Tides",
+  "codeowners": ["@ptdalen"],
+  "documentation": "https://github.com/ptdalen/home_assistant_noaa_tides",
+  "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/ptdalen/home_assistant_noaa_tides/issues",
+  "loggers": ["noaa_coops"],
+  "requirements": ["noaa_coops>=0.4.0"],
+  "version": "1.0.0"
+}
