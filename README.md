@@ -4,8 +4,16 @@ This library is a [fork of the core component](https://www.home-assistant.io/int
 
 ## Installation
 
+### Marketplace (HACS)
+
+1. In Home Assistant, open **Settings → Marketplace**, choose **Custom repositories**, and add `https://github.com/ptdalen/home_assistant_noaa_tides` as an **Integration**.
+2. Install **NOAA Tides**. It replaces Home Assistant's built-in `noaa_tides` integration.
+3. Configure a sensor in configuration.yaml (see below) and restart Home Assistant.
+
+### Manual
+
 1. Clone the repository.
-2. Copy the `noaa_tides` directory into `<home assistant directory>/custom_components/`
+2. Copy the `custom_components/noaa_tides` directory into `<home assistant directory>/custom_components/`
 3. Configure a sensor in configuration.yaml
 
 ## Sample configuration
